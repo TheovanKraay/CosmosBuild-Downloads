@@ -223,7 +223,9 @@ jobs:
             mkdir -p .packaging/appliance/arm64 .packaging/mac/pack-assets
             tar -xzf "$RUNNER_TEMP/appliance-arm64.tar.gz" -C .packaging/appliance/arm64
             if [ "$REUSE_PUBLIC_PACKS" = 1 ]; then
-              gh release download "$COSMOSBUILD_RELEASE_TAG" --pattern "*.iso" --pattern language-packs.json --dir .packaging/mac/pack-assets
+              gh release download "$COSMOSBUILD_RELEASE_TAG" --pattern "*.iso" --dir .packaging/mac/pack-assets
+              gh release download "$COSMOSBUILD_RELEASE_TAG" --pattern LANGUAGE-PACKS.json --output .packaging/mac/public-language-packs.json
+              jq -e .catalogue .packaging/mac/public-language-packs.json > .packaging/mac/pack-assets/language-packs.json
             else
               gh release download "$STAGING_TAG" --pattern "*.iso" --pattern "*.json" --dir .packaging/mac/pack-assets
             fi
