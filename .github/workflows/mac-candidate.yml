@@ -161,6 +161,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Use Docker with platform-specific image inspection
+        uses: docker/setup-docker-action@v4
+        with:
+          version: v29.9.3
+          daemon-config: |
+            {"features":{"containerd-snapshotter":true}}
       - name: Build and test the pinned private application
         run: |
           bash scripts/private-build-step.sh appliance-prepare bash -euo pipefail -c '
