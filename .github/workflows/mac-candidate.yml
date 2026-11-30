@@ -276,6 +276,7 @@ jobs:
 
   cleanup:
     needs: mac
+    if: ${{ !cancelled() && needs.mac.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
