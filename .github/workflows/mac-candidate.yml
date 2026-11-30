@@ -70,6 +70,15 @@ jobs:
             exit 1
           fi
           status="$(curl -q -sS --retry 2 --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' "https://api.github.com/repos/$GH_REPO/releases/tags/$STAGING_TAG")"
+          if [ "$status" = 403 ]; then
+            echo "::warning::Anonymous API check returned HTTP 403; verifying website isolation with a public-release control."
+            control="$(curl -q -sS --retry 2 --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' "https://github.com/$GH_REPO/releases/tag/$COSMOSBUILD_RELEASE_TAG")"
+            if [ "$control" != 200 ]; then
+              echo "::error::Anonymous public-release control returned HTTP $control; source builds are blocked."
+              exit 1
+            fi
+            status="$(curl -q -sS --retry 2 --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' "https://github.com/$GH_REPO/releases/tag/$STAGING_TAG")"
+          fi
           if [ "$status" != 404 ]; then
             echo "::error::Anonymous draft isolation returned HTTP $status, expected 404; source builds are blocked."
             exit 1

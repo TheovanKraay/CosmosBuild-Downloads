@@ -5,6 +5,50 @@ const { spawnSync } = require("node:child_process");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 
+for (const [scenario, api, control, draft, expected] of [
+  ["anonymous API confirms isolation", 404, 200, 404, 0],
+  ["API refusal requires independent website isolation", 403, 200, 404, 0],
+  ["unreachable public control fails closed", 403, 403, 404, 1],
+  ["publicly accessible draft fails closed", 403, 200, 200, 1],
+  ["API disclosure is never overridden", 200, 200, 404, 1],
+  ["unexpected API error fails closed", 500, 200, 404, 1],
+]) {
+  test(`anonymous draft gate: ${scenario}`, async () => {
+    const workflow = (await readFile(join(__dirname, "..", ".github", "workflows", "mac-candidate.yml"), "utf8"))
+      .replaceAll("\r\n", "\n");
+    const gate = workflow.match(/^ {10}status="\$\(curl[\s\S]*?^ {10}echo "Draft storage is inaccessible anonymously\."$/m);
+    assert.ok(gate, "The workflow's actual anonymous isolation gate must be tested.");
+    const bash = process.platform === "win32"
+      ? join(process.env.ProgramFiles, "Git", "bin", "bash.exe") : "bash";
+    const result = spawnSync(bash, ["--noprofile", "--norc", "-c", `
+      set -euo pipefail
+      curl() {
+        case "\${!#}" in
+          *api.github.com*) printf '%s' "$API_STATUS" ;;
+          */fixture-draft) printf '%s' "$DRAFT_STATUS" ;;
+          *) printf '%s' "$CONTROL_STATUS" ;;
+        esac
+      }
+      ${gate[0]}
+    `], {
+      encoding: "utf8",
+      timeout: 15_000,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        GH_REPO: "fixture/downloads",
+        STAGING_TAG: "fixture-draft",
+        COSMOSBUILD_RELEASE_TAG: "fixture-public",
+        API_STATUS: String(api),
+        CONTROL_STATUS: String(control),
+        DRAFT_STATUS: String(draft),
+      },
+    });
+    assert.equal(result.status, expected, result.stdout + result.stderr);
+    if (expected !== 0) assert.match(result.stdout, /source builds are blocked/);
+  });
+}
+
 for (const [scenario, commandStatus, draft, quiet = false, uploadStatus = 0] of [
   ["success", 0, "true"],
   ["failure", 42, "true"],
