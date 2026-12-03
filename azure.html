@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deploy CosmosBuild to your Azure</title>
+    <meta name="description" content="Install your own CosmosBuild workspace in Azure, with private accounts, authenticator protection and your own GitHub connections.">
+    <link rel="icon" href="assets/cosmos-db.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="azure.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav wrap">
+      <a class="brand" href="index.html"><img class="mark" src="assets/cosmos-db.svg" alt="">CosmosBuild<span class="badge">Azure preview</span></a>
+      <nav aria-label="Main navigation"><a href="index.html">Back to home</a></nav>
+    </header>
+    <main id="main" class="wrap section">
+      <p class="eyebrow">Your workspace. Your subscription.</p>
+      <h1>CosmosBuild,<br><em>running in your Azure.</em></h1>
+      <p class="lead">No installation on your computer. Create a private workspace in Azure, then build apps from your browser.</p>
+      <section class="download-card" style="grid-template-columns:1fr" aria-labelledby="before">
+        <div>
+          <h2 id="before">Before you start</h2>
+          <p>You need an Azure subscription with permission to create resources and assign roles, plus a GitHub account with Copilot access to build apps. Use your own Azure account, not a deployment service account.</p>
+          <p><strong>This creates paid Azure resources:</strong> two Linux VMs (4 CPUs / 16 GB for builds; 2 CPUs / 4 GB for identity), persistent disks, five public IP addresses, Key Vault and daily backups. Check prices for your region in the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener noreferrer">Azure pricing calculator</a>. Charges continue until resources are removed, including retained disks and backups. Budget alerts are not a spending limit.</p>
+          <p>This installs CosmosBuild itself. Publishing an app you build is separate and always needs your approval.</p>
+          <p><strong>Preview software: disposable test data only.</strong> Azure Backup recovery-point restoration has not yet been qualified for this release. Your Azure policies and regional capacity can affect deployment.</p>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="install">
+        <h2 id="install">1. Open Azure Cloud Shell</h2>
+        <p>Sign in as the person who will own the workspace. Choose <strong>Bash</strong>. Cloud Shell runs in your browser; you do not need Docker, Node or an Azure CLI installation on your computer. Cloud Shell may ask about storage, which can incur a small additional charge.</p>
+        <a class="button" href="https://shell.azure.com" target="_blank" rel="noopener noreferrer">Open Azure Cloud Shell <span aria-hidden="true">&#8599;</span></a>
+        <h2>2. Copy and run the installer</h2>
+        <p>Paste this command into Cloud Shell and press Enter. It downloads the versioned installer and checks its SHA-256 before running it. The installer asks for a new workspace resource-group name, your region and explicit cost approval. Keep Cloud Shell open until it finishes.</p>
+        <p>Local app previews use Microsoft's Azure Cosmos DB emulator, downloaded directly from Microsoft into your subscription. The installer also asks you to accept its license terms before creating resources. <a id="emulator-terms" hidden target="_blank" rel="noopener noreferrer">Read the emulator license terms</a></p>
+        <label for="install-command">Verified installer command</label>
+        <textarea id="install-command" readonly rows="6" style="width:100%;max-width:100%;overflow-wrap:anywhere" aria-describedby="release-status"></textarea>
+        <p><button class="button small" id="copy-command" disabled>Copy command</button></p>
+        <p id="release-status" role="status" aria-live="polite">Loading release details...</p>
+        <h2>3. Secure your owner account</h2>
+        <p>Deployment normally takes 15-30 minutes; image downloads or Azure capacity can take longer. The installer checks application readiness and prints a <strong>Finish setup</strong> URL. Open it, create your CosmosBuild account and configure your authenticator. Save your recovery codes somewhere safe.</p>
+        <p>The setup screen gives you one final Cloud Shell command. Run it with the <strong>same Azure account that deployed the workspace</strong>, then paste its approval result back. It approves that exact MFA-protected account. Sharing the setup URL does not give someone else ownership.</p>
+        <h2>4. Connect GitHub and start building</h2>
+        <p>Open CosmosBuild, connect your GitHub account and check Copilot access. Invite colleagues through <strong>Manage account &gt; Workspace users</strong>. Each person gets their own CosmosBuild login and GitHub connection; their projects are private to them. Builds run one at a time.</p>
+      </section>
+      <section class="section" aria-labelledby="help">
+        <h2 id="help">If setup needs attention</h2>
+        <p>Do not run a fresh deployment over an existing workspace. The guided installer refuses to overwrite a resource group. If Azure provisioning completed but the service is not ready, keep the resource-group name and inspect the VM service logs rather than creating duplicate workspaces.</p>
+        <p>There is no public SSH access. Azure administrators can inspect the VMs through Azure Run Command. Deleting a VM alone does not delete its protected data disk or backups; review the resources and backup retention before removing the complete deployment.</p>
+        <p><strong>Removal can take longer than expected:</strong> Azure may enforce 14-day backup soft deletion, preventing immediate removal of the backup vault even for a short test. Key Vault also has seven-day purge protection. Do not expect every resource to disappear immediately; inspect retained backup data and storage charges.</p>
+        <p><a id="release-notes" hidden>Release notes and verification details</a></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "tag": "v0.4.1-test.5-hosted.20261202.3",
+  "installerUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/install-hosted.py",
+  "installerSha256": "a016214573f93b59714e715400c112ccc1fe5756ff130c8880b1f98909ef3438",
+  "templateUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/azuredeploy.json",
+  "templateSha256": "7f42b2edb7b98a46b68c151afa41e46b7b1acbd25e164d97cd0874bd4f684dc4",
+  "emulatorTermsUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/emulator-terms.txt",
+  "command": "curl --fail --location 'https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/install-hosted.py' -o cosmosbuild-install.py && printf '%s  %s\\n' 'a016214573f93b59714e715400c112ccc1fe5756ff130c8880b1f98909ef3438' cosmosbuild-install.py | sha256sum --check && python3 cosmosbuild-install.py"
+}
