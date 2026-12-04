@@ -48,7 +48,7 @@ function renderCosts() {
 function refreshActions() {
   element("prepare-install").disabled = preparing || !release || Boolean(pending && pending.tag !== release.tag);
   element("prepare-install").hidden = portalFallback;
-  element("prepare-install").textContent = preparing ? "Opening Azure..." : pending ? "Reopen Azure" : "Deploy to Azure";
+  element("prepare-install").textContent = preparing ? "Opening Azure..." : pending ? "Continue Azure setup" : "Deploy to Azure";
   element("region").disabled = preparing || !release || Boolean(pending);
   element("restore-backup").disabled = preparing;
   element("forget-setup").disabled = preparing;
@@ -150,7 +150,7 @@ async function prepare() {
     element("portal-launch").href = portalUrl;
     if (portalWindow && !portalWindow.closed) {
       portalWindow.location.replace(portalUrl);
-      status("Setup saved in this browser. Continue in the Azure tab.");
+      status("Setup details saved. Continue in the Azure tab; deployment status is not checked here.");
     } else {
       portalFallback = true;
       status("Your browser blocked the new tab. Select Open Azure to continue.");
@@ -192,7 +192,7 @@ async function initializeSetup() {
   if (saved) {
     pending = await validateSetup(JSON.parse(saved));
     renderSetup();
-    status("Your setup is saved here. If Azure has finished, select Finish setup. Do not deploy it again.");
+    status("Setup details saved. Deployment status has not been checked. Continue in Azure, or use Finish setup after success. Do not deploy twice.");
   }
   refreshActions();
 }

@@ -95,6 +95,7 @@ test("one Deploy click opens Azure without a download and preserves the private 
   assert.match(page.element("estimate").textContent, /146\.00/);
   assert.match(page.element("usage-estimate").textContent, /147\.00/);
   assert.equal(page.element("prepare-install").disabled, false);
+  assert.equal(page.element("prepare-install").textContent, "Deploy to Azure");
   assert.equal(page.element("finish-setup").hidden, true);
   await page.element("prepare-install").click();
   const saved = JSON.parse(page.storage.get(storageKey));
@@ -111,6 +112,7 @@ test("one Deploy click opens Azure without a download and preserves the private 
   assert.equal(page.element("finish-setup").href,
     `https://cb-${saved.hash.slice(0, 20)}-identity.uksouth.cloudapp.azure.com/enroll#${saved.token}`);
   assert.equal(page.element("finish-setup").hidden, false);
+  assert.equal(page.element("prepare-install").textContent, "Continue Azure setup");
   await page.element("prepare-install").click();
   assert.equal(JSON.parse(page.storage.get(storageKey)).token, saved.token);
 });
@@ -159,6 +161,23 @@ test("saved setup remains recoverable offline and private backups can be restore
   });
   assert.equal(rejected.storage.has(storageKey), false);
   assert.match(rejected.element("release-status").textContent, /invalid.*recovery key/);
+});
+
+test("saved details offer continuation without claiming deployment and reset only installer state", async () => {
+  const original = await load();
+  await original.element("prepare-install").click();
+  const resumed = await load({ saved: original.storage.get(storageKey) });
+  assert.equal(resumed.element("prepare-install").textContent, "Continue Azure setup");
+  assert.match(resumed.element("release-status").textContent, /Deployment status has not been checked/);
+  assert.match(resumed.element("release-status").textContent, /Do not deploy twice/);
+  assert.equal(resumed.tabs.length, 0);
+  resumed.storage.set("unrelated-preference", "keep");
+  resumed.element("forget-setup").click();
+  assert.equal(resumed.storage.has(storageKey), false);
+  assert.equal(resumed.storage.get("unrelated-preference"), "keep");
+  const fresh = await load({ saved: resumed.storage.get(storageKey) });
+  assert.equal(fresh.element("prepare-install").textContent, "Deploy to Azure");
+  assert.equal(fresh.element("finish-setup").hidden, true);
 });
 
 test("a corrupt saved setup does not disable the explicit forget and recovery controls", async () => {
