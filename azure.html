@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
     <title>Deploy CosmosBuild to your Azure</title>
     <meta name="description" content="Install your own CosmosBuild workspace in Azure, with private accounts, authenticator protection and your own GitHub connections.">
     <link rel="icon" href="assets/cosmos-db.svg" type="image/svg+xml">
@@ -23,31 +24,58 @@
         <div>
           <h2 id="before">Before you start</h2>
           <p>You need an Azure subscription with permission to create resources and assign roles, plus a GitHub account with Copilot access to build apps. Use your own Azure account, not a deployment service account.</p>
-          <p><strong>This creates paid Azure resources:</strong> two Linux VMs (4 CPUs / 16 GB for builds; 2 CPUs / 4 GB for identity), persistent disks, five public IP addresses, Key Vault and daily backups. Check prices for your region in the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener noreferrer">Azure pricing calculator</a>. Charges continue until resources are removed, including retained disks and backups. Budget alerts are not a spending limit.</p>
+          <p><strong>This creates paid Azure resources:</strong> two Linux VMs (4 CPUs / 16 GB for builds; 2 CPUs / 4 GB for identity), four persistent disks, five public IP addresses, Key Vault and daily backups. See the estimate below before continuing. Charges continue until resources are removed, including retained disks and backups. Budget alerts are not a spending limit.</p>
           <p>This installs CosmosBuild itself. Publishing an app you build is separate and always needs your approval.</p>
           <p><strong>Preview software: disposable test data only.</strong> Azure Backup recovery-point restoration has not yet been qualified for this release. Your Azure policies and regional capacity can affect deployment.</p>
         </div>
       </section>
       <section class="section" aria-labelledby="install">
-        <h2 id="install">1. Open Azure Cloud Shell</h2>
-        <p>Sign in as the person who will own the workspace. Choose <strong>Bash</strong>. Cloud Shell runs in your browser; you do not need Docker, Node or an Azure CLI installation on your computer. Cloud Shell may ask about storage, which can incur a small additional charge.</p>
-        <a class="button" href="https://shell.azure.com" target="_blank" rel="noopener noreferrer">Open Azure Cloud Shell <span aria-hidden="true">&#8599;</span></a>
-        <h2>2. Copy and run the installer</h2>
-        <p>Paste this command into Cloud Shell and press Enter. It downloads the versioned installer and checks its SHA-256 before running it. The installer asks for a new workspace resource-group name, your region and explicit cost approval. Keep Cloud Shell open until it finishes.</p>
-        <p>Local app previews use Microsoft's Azure Cosmos DB emulator, downloaded directly from Microsoft into your subscription. The installer also asks you to accept its license terms before creating resources. <a id="emulator-terms" hidden target="_blank" rel="noopener noreferrer">Read the emulator license terms</a></p>
-        <label for="install-command">Verified installer command</label>
-        <textarea id="install-command" readonly rows="6" style="width:100%;max-width:100%;overflow-wrap:anywhere" aria-describedby="release-status"></textarea>
-        <p><button class="button small" id="copy-command" disabled>Copy command</button></p>
+        <h2 id="install">1. Review the running cost</h2>
+        <label for="region">Workspace region</label>
+        <select id="region" disabled>
+          <option value="uksouth">UK South</option>
+          <option value="eastus">East US</option>
+          <option value="westeurope">West Europe</option>
+        </select>
+        <p id="estimate" class="lead">Loading Azure prices...</p>
+        <p id="price-date"></p>
+        <details><summary>Itemized monthly estimate and assumptions</summary>
+          <table><thead><tr><th scope="col">Resource / assumption</th><th scope="col">Monthly USD</th></tr></thead><tbody id="cost-rows"></tbody></table>
+          <p>730 running hours per month, pay-as-you-go Linux prices, no discounts, credits or reservations. Backup protection assumes 50-500 GB per VM; the fee is lower below 50 GB. The usage example assumes 200 GB of retained backup data, four million disk transactions and 10,000 Key Vault operations. Actual usage varies.</p>
+          <p><strong>Not included:</strong> instant-restore snapshots, data transfer, diagnostic storage, taxes, Copilot subscriptions, GitHub Actions and separately published apps. The installation does not create a private container registry.</p>
+          <p><a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener noreferrer">Check your own usage in the Azure calculator</a>. Prices are estimates, not a quotation or spending cap.</p>
+        </details>
+        <p>Stopping inside the operating system does not stop VM compute charges. Azure deallocation stops compute billing, but disks, IP addresses and retained backups can still cost money.</p>
+        <p><label><input id="accept-cost" type="checkbox"> I understand that this creates paid Azure resources with ongoing charges.</label></p>
+        <p><label><input id="accept-terms" type="checkbox"> I accept the <a id="emulator-terms" target="_blank" rel="noopener noreferrer">Microsoft emulator license terms</a> for local app previews.</label></p>
+        <h2>2. Open your prefilled Azure deployment</h2>
+        <p>No commands or codes to paste. This browser generates a private, single-use setup key. Only its fingerprint and public deployment settings go to the template service and Azure. Your private key never goes to that service.</p>
+        <p><button class="button" id="prepare-install" disabled>Prepare secure setup</button></p>
+        <div id="prepared" hidden>
+          <p><strong>Save your private setup backup before leaving this page.</strong> It lets you finish from another browser if needed. Anyone holding it can claim this new workspace until the key is used or expires. Do not share it.</p>
+          <p><button class="button small" id="save-backup">Save private setup backup</button></p>
+          <p><label><input id="saved-backup" type="checkbox"> I have saved my private setup backup safely.</label></p>
+          <p><a class="button" id="portal-launch" hidden target="_blank" rel="noopener noreferrer">Deploy to Azure <span aria-hidden="true">&#8599;</span></a></p>
+          <p>Azure asks you to sign in if necessary. Choose your subscription, then <strong>Review + create</strong> and <strong>Create</strong>. The workspace name, region and setup settings are filled in. Use this deployment only once; never redeploy it over an existing workspace.</p>
+        </div>
         <p id="release-status" role="status" aria-live="polite">Loading release details...</p>
         <h2>3. Secure your owner account</h2>
-        <p>Deployment normally takes 15-30 minutes; image downloads or Azure capacity can take longer. The installer checks application readiness and prints a <strong>Finish setup</strong> URL. Open it, create your CosmosBuild account and configure your authenticator. Save your recovery codes somewhere safe.</p>
-        <p>The setup screen gives you one final Cloud Shell command. Run it with the <strong>same Azure account that deployed the workspace</strong>, then paste its approval result back. It approves that exact MFA-protected account. Sharing the setup URL does not give someone else ownership.</p>
+        <p>After Azure reports successful deployment, allow 15-30 minutes for image downloads and startup. Return here in this browser and choose <strong>Finish setup</strong>. Create your account, configure your authenticator and save your recovery codes. No Cloud Shell approval is needed.</p>
+        <p><strong>Finish within 24 hours of identity startup.</strong> Ownership is authorized by possession of your private setup key, not by matching your Azure sign-in. The public Azure deployment outputs alone cannot claim ownership.</p>
+        <p><label><input id="deployment-complete" type="checkbox"> Azure reports that this new workspace deployed successfully.</label></p>
+        <p><a class="button" id="finish-setup" hidden rel="noreferrer">Finish setup</a></p>
+        <details><summary>Resume setup or start another workspace</summary>
+          <p><label for="restore-backup">Restore your private setup backup (read only in this browser)</label>
+            <input id="restore-backup" type="file" accept=".json,application/json"></p>
+          <p><button id="forget-setup" class="button small">Forget saved setup</button></p>
+          <p>Forgetting a setup key does not delete Azure resources or stop charges. Keep its backup until you have completed account setup.</p>
+        </details>
         <h2>4. Connect GitHub and start building</h2>
         <p>Open CosmosBuild, connect your GitHub account and check Copilot access. Invite colleagues through <strong>Manage account &gt; Workspace users</strong>. Each person gets their own CosmosBuild login and GitHub connection; their projects are private to them. Builds run one at a time.</p>
       </section>
       <section class="section" aria-labelledby="help">
         <h2 id="help">If setup needs attention</h2>
-        <p>Do not run a fresh deployment over an existing workspace. The guided installer refuses to overwrite a resource group. If Azure provisioning completed but the service is not ready, keep the resource-group name and inspect the VM service logs rather than creating duplicate workspaces.</p>
+        <p>Do not run a fresh deployment over an existing workspace. If Azure provisioning completed but the service is not ready, wait and retry Finish setup, keeping the same private key. Do not create duplicate workspaces. An Azure administrator can inspect the VM service logs.</p>
         <p>There is no public SSH access. Azure administrators can inspect the VMs through Azure Run Command. Deleting a VM alone does not delete its protected data disk or backups; review the resources and backup retention before removing the complete deployment.</p>
         <p><strong>Removal can take longer than expected:</strong> Azure may enforce 14-day backup soft deletion, preventing immediate removal of the backup vault even for a short test. Key Vault also has seven-day purge protection. Do not expect every resource to disappear immediately; inspect retained backup data and storage charges.</p>
         <p><a id="release-notes" hidden>Release notes and verification details</a></p>

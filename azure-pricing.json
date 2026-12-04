@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "currency": "USD",
+  "retrievedAt": "2026-12-04T12:14:01.908Z",
+  "monthlyHours": 730,
+  "source": "https://prices.azure.com/api/retail/prices",
+  "regions": {
+    "uksouth": {
+      "label": "UK South",
+      "rows": [
+        {
+          "key": "builder",
+          "description": "Build VM: D4as v5",
+          "unit": "1 Hour",
+          "quantity": 730,
+          "kind": "base",
+          "rate": 0.2,
+          "meterId": "443b4ba6-3d5b-5dae-8298-966799b19853"
+        },
+        {
+          "key": "identity",
+          "description": "Identity VM: B2s",
+          "unit": "1 Hour",
+          "quantity": 730,
+          "kind": "base",
+          "rate": 0.0472,
+          "meterId": "574fdea4-0029-45a4-90b1-2c6d9e70900e"
+        },
+        {
+          "key": "smallDisks",
+          "description": "Three 64 GiB Standard SSD disks (two OS, one identity data)",
+          "unit": "1/Month",
+          "quantity": 3,
+          "kind": "base",
+          "rate": 5.28,
+          "meterId": "a56a63ab-ca15-42cf-b380-7c9e90d8f221"
+        },
+        {
+          "key": "buildDisk",
+          "description": "128 GiB Standard SSD build data disk",
+          "unit": "1/Month",
+          "quantity": 1,
+          "kind": "base",
+          "rate": 10.56,
+          "meterId": "0001d427-82df-4d83-8ab2-b60768527e08"
+        },
+        {
+          "key": "ips",
+          "description": "Five Standard public IPv4 addresses",
+          "unit": "1 Hour",
+          "quantity": 3650,
+          "kind": "base",
+          "rate": 0.005,
+          "meterId": "9c150bf9-2bad-430e-a53c-c213804f49ef"
+        },
+        {
+          "key": "protection",
+          "description": "Two protected VMs (50-500 GB each; less below 50 GB)",
+          "unit": "1/Month",
+          "quantity": 2,
+          "kind": "base",
+          "rate": 10,
+          "meterId": "36941d0a-ffcf-5b7e-8389-ab1b43e6e7da"
+        },
+        {
+          "key": "backupStorage",
+          "description": "Example: 200 GB of retained geo-redundant backup data",
+          "unit": "1 GB/Month",
+          "quantity": 200,
+          "kind": "usage",
+          "rate": 0.056,
+          "meterId": "5a526dd9-6284-4a79-973a-dcb71ad8c46f"
+        },
+        {
+          "key": "smallDiskIO",
+          "description": "Example: 1 million transactions on each 64 GiB disk",
+          "unit": "10K",
+          "quantity": 300,
+          "kind": "usage",
+          "rate": 0.002,
+          "meterId": "ce957933-8287-4f8b-83ee-53a5cbe056d9"
+        },
+        {
+          "key": "buildDiskIO",
+          "description": "Example: 1 million build-data disk transactions",
+          "unit": "10K",
+          "quantity": 100,
+          "kind": "usage",
+          "rate": 0.002,
+          "meterId": "ce957933-8287-4f8b-83ee-53a5cbe056d9"
+        },
+        {
+          "key": "vault",
+          "description": "Example: 10,000 Key Vault operations",
+          "unit": "10K",
+          "quantity": 1,
+          "kind": "usage",
+          "rate": 0.03,
+          "meterId": "0f824807-2376-435c-95c9-f992b67a07b0"
+        }
+      ]
+    },
+    "eastus": {
+      "label": "East US",
+      "rows": [
+        {
+          "key": "builder",
+          "description": "Build VM: D4as v5",
+          "unit": "1 Hour",
+          "quantity": 730,
+          "kind": "base",
+          "rate": 0.172,
+          "meterId": "f589276c-0073-5a70-8bdf-fa3704da2eef"
+        },
+        {
+          "key": "identity",
+          "description": "Identity VM: B2s",
+          "unit": "1 Hour",
+          "quantity": 730,
+          "kind": "base",
+          "rate": 0.0416,
+          "meterId": "2c57ed84-f939-4f5c-ba90-782349a367b8"
+        },
+        {
+          "key": "smallDisks",
+          "description": "Three 64 GiB Standard SSD disks (two OS, one identity data)",
+          "unit": "1/Month",
+          "quantity": 3,
+          "kind": "base",
+          "rate": 4.8,
+          "meterId": "d10d7086-9771-4cfa-b049-3287c97c5f1d"
+        },
+        {
+          "key": "buildDisk",
+          "description": "128 GiB Standard SSD build data disk",
+          "unit": "1/Month",
+          "quantity": 1,
+          "kind": "base",
+          "rate": 9.6,
+          "meterId": "a97f31a2-0fb1-4d64-bb43-a2399dd31f0b"
+        },
+        {
+          "key": "ips",
+          "description": "Five Standard public IPv4 addresses",
+          "unit": "1 Hour",
+          "quantity": 3650,
+          "kind": "base",
+          "rate": 0.005,
+          "meterId": "9c150bf9-2bad-430e-a53c-c213804f49ef"
+        },
+        {
+          "key": "protection",
+          "description": "Two protected VMs (50-500 GB each; less below 50 GB)",
+          "unit": "1/Month",
+          "quantity": 2,
+          "kind": "base",
+          "rate": 10,
+          "meterId": "cbe92596-7f61-5f48-ba3d-d624aa141eaf"
+        },
+        {
+          "key": "backupStorage",
+          "description": "Example: 200 GB of retained geo-redundant backup data",
+          "unit": "1 GB/Month",
+          "quantity": 200,
+          "kind": "usage",
+          "rate": 0.0448,
+          "meterId": "0ddb5c81-143d-52f8-9ea3-29b64cc0ef97"
+        },
+        {
+          "key": "smallDiskIO",
+          "description": "Example: 1 million transactions on each 64 GiB disk",
+          "unit": "10K",
+          "quantity": 300,
+          "kind": "usage",
+          "rate": 0.002,
+          "meterId": "ce957933-8287-4f8b-83ee-53a5cbe056d9"
+        },
+        {
+          "key": "buildDiskIO",
+          "description": "Example: 1 million build-data disk transactions",
+          "unit": "10K",
+          "quantity": 100,
+          "kind": "usage",
+          "rate": 0.002,
+          "meterId": "ce957933-8287-4f8b-83ee-53a5cbe056d9"
+        },
+        {
+          "key": "vault",
+          "description": "Example: 10,000 Key Vault operations",
+          "unit": "10K",
+          "quantity": 1,
+          "kind": "usage",
+          "rate": 0.03,
+          "meterId": "0f824807-2376-435c-95c9-f992b67a07b0"
+        }
+      ]
+    },
+    "westeurope": {
+      "label": "West Europe",
+      "rows": [
+        {
+          "key": "builder",
+          "description": "Build VM: D4as v5",
+          "unit": "1 Hour",
+          "quantity": 730,
+          "kind": "base",
+          "rate": 0.208,
+          "meterId": "b69c5dbc-6df2-5b78-8822-fb32b72f3d64"
+        },
+        {
+          "key": "identity",
+          "description": "Identity VM: B2s",
+          "unit": "1 Hour",
+          "quantity": 730,
+          "kind": "base",
+          "rate": 0.048,
+          "meterId": "15a6938e-e86b-4b1b-9a76-7cce5581553a"
+        },
+        {
+          "key": "smallDisks",
+          "description": "Three 64 GiB Standard SSD disks (two OS, one identity data)",
+          "unit": "1/Month",
+          "quantity": 3,
+          "kind": "base",
+          "rate": 4.8,
+          "meterId": "c743552a-d863-435e-8c2c-f7ec6a8d00cf"
+        },
+        {
+          "key": "buildDisk",
+          "description": "128 GiB Standard SSD build data disk",
+          "unit": "1/Month",
+          "quantity": 1,
+          "kind": "base",
+          "rate": 9.6,
+          "meterId": "97258e5f-0fa0-47c0-accd-96b7aee6361f"
+        },
+        {
+          "key": "ips",
+          "description": "Five Standard public IPv4 addresses",
+          "unit": "1 Hour",
+          "quantity": 3650,
+          "kind": "base",
+          "rate": 0.005,
+          "meterId": "9c150bf9-2bad-430e-a53c-c213804f49ef"
+        },
+        {
+          "key": "protection",
+          "description": "Two protected VMs (50-500 GB each; less below 50 GB)",
+          "unit": "1/Month",
+          "quantity": 2,
+          "kind": "base",
+          "rate": 10,
+          "meterId": "a14b7b5a-80db-5a5d-8fa3-9e907ef888ea"
+        },
+        {
+          "key": "backupStorage",
+          "description": "Example: 200 GB of retained geo-redundant backup data",
+          "unit": "1 GB/Month",
+          "quantity": 200,
+          "kind": "usage",
+          "rate": 0.0448,
+          "meterId": "f79f171e-10a7-550e-858c-f935751076c3"
+        },
+        {
+          "key": "smallDiskIO",
+          "description": "Example: 1 million transactions on each 64 GiB disk",
+          "unit": "10K",
+          "quantity": 300,
+          "kind": "usage",
+          "rate": 0.002,
+          "meterId": "ce957933-8287-4f8b-83ee-53a5cbe056d9"
+        },
+        {
+          "key": "buildDiskIO",
+          "description": "Example: 1 million build-data disk transactions",
+          "unit": "10K",
+          "quantity": 100,
+          "kind": "usage",
+          "rate": 0.002,
+          "meterId": "ce957933-8287-4f8b-83ee-53a5cbe056d9"
+        },
+        {
+          "key": "vault",
+          "description": "Example: 10,000 Key Vault operations",
+          "unit": "10K",
+          "quantity": 1,
+          "kind": "usage",
+          "rate": 0.03,
+          "meterId": "0f824807-2376-435c-95c9-f992b67a07b0"
+        }
+      ]
+    }
+  },
+  "exclusions": [
+    "Instant-restore disk snapshots, data transfer, diagnostic storage, taxes and any other usage not listed.",
+    "GitHub Copilot subscriptions, GitHub Actions charges and Azure resources for separately published apps.",
+    "Discounts, credits and reservations are not applied. The default public installation does not create an ACR."
+  ]
+}

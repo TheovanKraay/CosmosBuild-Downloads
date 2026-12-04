@@ -1,10 +1,12 @@
 {
-  "schema": 1,
-  "tag": "v0.4.1-test.5-hosted.20261202.3",
-  "installerUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/install-hosted.py",
-  "installerSha256": "a016214573f93b59714e715400c112ccc1fe5756ff130c8880b1f98909ef3438",
-  "templateUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/azuredeploy.json",
-  "templateSha256": "7f42b2edb7b98a46b68c151afa41e46b7b1acbd25e164d97cd0874bd4f684dc4",
-  "emulatorTermsUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/emulator-terms.txt",
-  "command": "curl --fail --location 'https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261202.3/install-hosted.py' -o cosmosbuild-install.py && printf '%s  %s\\n' 'a016214573f93b59714e715400c112ccc1fe5756ff130c8880b1f98909ef3438' cosmosbuild-install.py | sha256sum --check && python3 cosmosbuild-install.py"
+  "schema": 2,
+  "tag": "v0.4.1-test.5-hosted.20261204.1",
+  "installerUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261204.1/install-hosted.py",
+  "installerSha256": "b69ed2d107043ea5c91266a0bc3eefebb1344ce9d49f04b74f049e8df514aea0",
+  "templateUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261204.1/azuredeploy.json",
+  "templateSha256": "59c846b7751549967c5c78d6a0189dba5fa5a3dd7c36073541592dd8fb076daf",
+  "emulatorTermsUrl": "https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261204.1/emulator-terms.txt",
+  "command": "curl --fail --location 'https://github.com/TheovanKraay/CosmosBuild-Downloads/releases/download/v0.4.1-test.5-hosted.20261204.1/install-hosted.py' -o cosmosbuild-install.py && printf '%s  %s\\n' 'b69ed2d107043ea5c91266a0bc3eefebb1344ce9d49f04b74f049e8df514aea0' cosmosbuild-install.py | sha256sum --check && python3 cosmosbuild-install.py",
+  "handoffOrigin": "https://cosmosbuild-install-20261204.azurewebsites.net",
+  "pricingSha256": "6b8a1e7e9d2bfc0e8bac54e3c0d0c71d76942888d2d9164fa68cd4c105852c30"
 }
