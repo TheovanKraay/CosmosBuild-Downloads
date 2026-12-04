@@ -1,6 +1,6 @@
 const storageKey = "cosmosbuild.installation.v1";
 const regionNames = { uksouth: "UK South", eastus: "East US", westeurope: "West Europe" };
-let release, pricing, template, pending, portalUrl, preparing = false;
+let release, pricing, template, pending, portalUrl, preparing = false, portalFallback = false;
 const element = id => document.querySelector(`#${id}`);
 const status = message => { element("release-status").textContent = message; };
 const hex = bytes => Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, "0")).join("");
@@ -40,18 +40,21 @@ function renderCosts() {
     tr.append(name, amount);
     element("cost-rows").append(tr);
   }
-  element("estimate").textContent = `Baseline US$${totals.base.toFixed(2)}/month. With the example usage: US$${(totals.base + totals.usage).toFixed(2)}/month, plus the exclusions below.`;
+  element("estimate").textContent = `From US$${totals.base.toFixed(2)}/month`;
+  element("usage-estimate").textContent = `About US$${(totals.base + totals.usage).toFixed(2)} with example usage. Not a cap; taxes, Copilot and published apps cost extra.`;
   element("price-date").textContent = `Azure retail prices checked ${pricing.retrievedAt.slice(0, 10)}. Region: ${prices.label}.`;
 }
 
 function refreshActions() {
-  const accepted = element("accept-cost").checked && element("accept-terms").checked;
-  element("prepare-install").disabled = preparing || !release || !accepted || Boolean(pending && pending.tag !== release.tag);
+  element("prepare-install").disabled = preparing || !release || Boolean(pending && pending.tag !== release.tag);
+  element("prepare-install").hidden = portalFallback;
+  element("prepare-install").textContent = preparing ? "Opening Azure..." : pending ? "Reopen Azure" : "Deploy to Azure";
   element("region").disabled = preparing || !release || Boolean(pending);
   element("restore-backup").disabled = preparing;
   element("forget-setup").disabled = preparing;
-  element("portal-launch").hidden = !portalUrl || !accepted || !element("saved-backup").checked;
-  element("finish-setup").hidden = !pending || !element("deployment-complete").checked;
+  element("save-backup").disabled = !pending;
+  element("portal-launch").hidden = !portalUrl || !portalFallback;
+  element("finish-setup").hidden = !pending;
 }
 
 async function validateSetup(value) {
@@ -79,7 +82,6 @@ function renderSetup() {
   element("region").disabled = true;
   const origin = `https://cb-${pending.hash.slice(0, 20)}-identity.${pending.region}.cloudapp.azure.com`;
   element("finish-setup").href = `${origin}/enroll#${pending.token}`;
-  element("prepare-install").textContent = "Prepare Azure link again";
   if (pricing) renderCosts();
   refreshActions();
 }
@@ -107,13 +109,20 @@ async function createSetup(region) {
 }
 
 async function prepare() {
-  if (preparing || !release || !element("accept-cost").checked || !element("accept-terms").checked) return;
+  if (preparing || !release) return;
   preparing = true;
   refreshActions();
   portalUrl = undefined;
-  element("portal-launch").hidden = true;
+  portalFallback = false;
+  let portalWindow;
   try {
-    status("Preparing your private setup key and checking the Azure template...");
+    portalWindow = window.open("about:blank", "_blank");
+    if (portalWindow) {
+      portalWindow.opener = null;
+      portalWindow.document.title = "Opening Azure";
+      portalWindow.document.body.textContent = "Preparing your Azure deployment...";
+    }
+    status("Opening Azure...");
     if (!pending) {
       const value = await createSetup(element("region").value);
       localStorage.setItem(storageKey, JSON.stringify(value));
@@ -139,15 +148,20 @@ async function prepare() {
       throw new Error("The personalized template did not match the verified release. Azure deployment is blocked.");
     portalUrl = `https://portal.azure.com/#blade/Microsoft_Azure_CreateUIDef/CustomDeploymentBlade/uri/${encodeURIComponent(templateUrl)}/uiFormDefinitionUri/${encodeURIComponent(formUrl)}`;
     element("portal-launch").href = portalUrl;
-    status("Ready. Save your private setup backup, then open Azure. Nothing has been deployed yet.");
+    if (portalWindow && !portalWindow.closed) {
+      portalWindow.location.replace(portalUrl);
+      status("Setup saved in this browser. Continue in the Azure tab.");
+    } else {
+      portalFallback = true;
+      status("Your browser blocked the new tab. Select Open Azure to continue.");
+    }
   } catch (error) {
+    portalWindow?.close();
     status(`${error.message} Your existing private setup key, if any, has been kept in this browser.`);
   } finally { preparing = false; refreshActions(); }
 }
 
 async function initializeSetup() {
-  for (const id of ["accept-cost", "accept-terms", "saved-backup", "deployment-complete"])
-    element(id).addEventListener("change", refreshActions);
   element("prepare-install").addEventListener("click", prepare);
   element("save-backup").addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(pending, null, 2)], { type: "application/json" }));
@@ -155,7 +169,7 @@ async function initializeSetup() {
     link.href = url; link.download = `cosmosbuild-private-setup-${pending.hash.slice(0, 12)}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status("Keep the downloaded setup backup private. Confirm it was saved before opening Azure.");
+    status("Recovery backup downloaded. Keep it private.");
   });
   element("restore-backup").addEventListener("change", async event => {
     try {
@@ -178,7 +192,7 @@ async function initializeSetup() {
   if (saved) {
     pending = await validateSetup(JSON.parse(saved));
     renderSetup();
-    status("Your private setup key has been restored from this browser. Finish the existing deployment; do not create it twice.");
+    status("Your setup is saved here. If Azure has finished, select Finish setup. Do not deploy it again.");
   }
   refreshActions();
 }
@@ -212,7 +226,7 @@ async function loadRelease() {
   element("region").disabled = Boolean(pending);
   renderCosts();
   element("region").addEventListener("change", renderCosts);
-  if (!pending) status(`Version ${release.tag}. Review the costs and terms before preparing your deployment.`);
+  if (!pending) status("");
   refreshActions();
 }
 loadRelease().catch(error => {

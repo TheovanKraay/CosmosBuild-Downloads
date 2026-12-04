@@ -27,8 +27,8 @@ const release = {
   templateSha256: sha(JSON.stringify(template)), pricingSha256: sha(JSON.stringify(prices)),
 };
 
-async function load({ metadata = release, pricing = prices, saved, offline = false, tampered = false, hold } = {}) {
-  const elements = new Map(), storage = new Map(saved ? [[storageKey, saved]] : []), requests = [];
+async function load({ metadata = release, pricing = prices, saved, offline = false, tampered = false, hold, popupBlocked = false, storageFails = false } = {}) {
+  const elements = new Map(), storage = new Map(saved ? [[storageKey, saved]] : []), requests = [], tabs = [];
   const makeElement = () => ({
     disabled: true, hidden: true, value: "", checked: false, textContent: "", children: [],
     addEventListener(name, callback) { this[name] = callback; },
@@ -44,9 +44,22 @@ async function load({ metadata = release, pricing = prices, saved, offline = fal
     crypto: webcrypto, TextEncoder, Uint8Array, DataView, URL, URLSearchParams, AbortSignal,
     structuredClone, btoa, atob, Blob, setTimeout, confirm: () => true,
     location: { reload() {} },
+    window: { open() {
+      if (popupBlocked) return null;
+      const tab = {
+        closed: false, document: { body: {} },
+        location: { replace(url) { this.href = url; } },
+        close() { this.closed = true; },
+      };
+      tabs.push(tab);
+      return tab;
+    } },
     localStorage: {
       getItem: key => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value),
+      setItem: (key, value) => {
+        if (storageFails) throw new Error("Browser storage unavailable");
+        storage.set(key, value);
+      },
       removeItem: key => storage.delete(key),
     },
     document: {
@@ -74,34 +87,27 @@ async function load({ metadata = release, pricing = prices, saved, offline = fal
     },
   };
   await runInNewContext(script, context);
-  const accept = () => {
-    element("accept-cost").checked = element("accept-terms").checked = true;
-    element("accept-cost").change();
-  };
-  return { element, storage, requests, accept };
+  return { element, storage, requests, tabs };
 }
 
-test("consented zero-paste deployment sends only public settings and binds Finish setup to the private key", async () => {
+test("one Deploy click opens Azure without a download and preserves the private Finish setup key", async () => {
   const page = await load();
-  assert.match(page.element("estimate").textContent, /146\.00.*147\.00/);
-  assert.equal(page.element("prepare-install").disabled, true);
-  page.accept();
+  assert.match(page.element("estimate").textContent, /146\.00/);
+  assert.match(page.element("usage-estimate").textContent, /147\.00/);
+  assert.equal(page.element("prepare-install").disabled, false);
+  assert.equal(page.element("finish-setup").hidden, true);
   await page.element("prepare-install").click();
   const saved = JSON.parse(page.storage.get(storageKey));
   assert.equal(saved.hash, sha(saved.token));
   assert.equal(page.element("portal-launch").hidden, true);
-  page.element("saved-backup").checked = true;
-  page.element("saved-backup").change();
-  assert.equal(page.element("portal-launch").hidden, false);
-  const portal = page.element("portal-launch").href;
+  assert.equal(page.tabs.length, 1);
+  assert.equal(page.tabs[0].opener, null);
+  const portal = page.tabs[0].location.href;
   assert.match(portal, /^https:\/\/portal\.azure\.com\/#blade\/Microsoft_Azure_CreateUIDef\/CustomDeploymentBlade\//);
   assert.ok(portal.includes(encodeURIComponent(saved.hash)));
   assert.ok(!portal.includes(saved.token));
   assert.ok(!page.requests.join("\n").includes(saved.token));
   assert.ok(!page.requests.join("\n").includes(saved.sshPrivateKey));
-  assert.equal(page.element("finish-setup").hidden, true);
-  page.element("deployment-complete").checked = true;
-  page.element("deployment-complete").change();
   assert.equal(page.element("finish-setup").href,
     `https://cb-${saved.hash.slice(0, 20)}-identity.uksouth.cloudapp.azure.com/enroll#${saved.token}`);
   assert.equal(page.element("finish-setup").hidden, false);
@@ -119,28 +125,25 @@ test("metadata, prices and personalized resources must match the pinned release"
     { pricing: stale, metadata: { ...release, pricingSha256: sha(JSON.stringify(stale)) } },
   ]) {
     const page = await load(options);
-    page.accept();
     assert.equal(page.element("prepare-install").disabled, true);
     assert.equal(page.element("portal-launch").hidden, true);
     assert.match(page.element("release-status").textContent, /unavailable|failed|disabled/i);
   }
   const page = await load({ tampered: true });
-  page.accept();
   await page.element("prepare-install").click();
   assert.equal(page.element("portal-launch").hidden, true);
   assert.match(page.element("release-status").textContent, /did not match/);
   assert.ok(page.storage.has(storageKey));
+  assert.equal(page.tabs[0].closed, true);
+  assert.equal(page.tabs[0].location.href, undefined);
 });
 
 test("saved setup remains recoverable offline and private backups can be restored locally", async () => {
   const original = await load();
-  original.accept();
   await original.element("prepare-install").click();
   const saved = original.storage.get(storageKey);
   const resumed = await load({ saved, offline: true });
   assert.equal(resumed.element("finish-setup").href, original.element("finish-setup").href);
-  resumed.element("deployment-complete").checked = true;
-  resumed.element("deployment-complete").change();
   assert.equal(resumed.element("finish-setup").hidden, false);
   const restored = await load();
   await restored.element("restore-backup").change({
@@ -166,13 +169,11 @@ test("a corrupt saved setup does not disable the explicit forget and recovery co
   assert.equal(page.storage.has(storageKey), false);
 });
 
-test("changing acknowledgements during preparation cannot start a second setup", async () => {
+test("repeated clicks during preparation cannot start a second setup or tab", async () => {
   let releaseRequest;
   const hold = new Promise(resolve => { releaseRequest = resolve; });
   const page = await load({ hold });
-  page.accept();
   const preparation = page.element("prepare-install").click();
-  page.element("accept-cost").change();
   assert.equal(page.element("prepare-install").disabled, true);
   assert.equal(page.element("region").disabled, true);
   assert.equal(page.element("restore-backup").disabled, true);
@@ -180,4 +181,25 @@ test("changing acknowledgements during preparation cannot start a second setup",
   releaseRequest();
   await preparation;
   assert.equal(page.requests.filter(url => url.includes("/api/releases/")).length, 1);
+  assert.equal(page.tabs.length, 1);
+});
+
+test("blocked popups offer a verified link instead of requiring a download or losing setup", async () => {
+  const page = await load({ popupBlocked: true });
+  await page.element("prepare-install").click();
+  assert.equal(page.element("portal-launch").hidden, false);
+  assert.match(page.element("portal-launch").href, /^https:\/\/portal\.azure\.com\//);
+  assert.equal(page.element("prepare-install").hidden, true);
+  assert.match(page.element("release-status").textContent, /blocked.*Open Azure/);
+  assert.ok(page.storage.has(storageKey));
+});
+
+test("unavailable browser storage blocks Azure navigation rather than losing the owner key", async () => {
+  const page = await load({ storageFails: true });
+  await page.element("prepare-install").click();
+  assert.equal(page.storage.has(storageKey), false);
+  assert.equal(page.tabs[0].location.href, undefined);
+  assert.equal(page.tabs[0].closed, true);
+  assert.equal(page.element("portal-launch").hidden, true);
+  assert.match(page.element("release-status").textContent, /storage unavailable/);
 });

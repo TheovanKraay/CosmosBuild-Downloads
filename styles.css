@@ -14,6 +14,33 @@
 [hidden] {
   display: none !important;
 }
+.wrap.install-page {
+  max-width: 820px;
+  padding-top: 24px;
+}
+.install-page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+.install-page details {
+  margin-top: 18px;
+}
+.install-page summary {
+  cursor: pointer;
+}
+.install-page .button {
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.install-page .button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.install-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
 body {
   margin: 0;
   color: var(--ink);
